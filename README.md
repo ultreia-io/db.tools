@@ -1,11 +1,11 @@
 # db.tools
 
-[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/db.tools/Build.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/db.tools/actions/workflows/Build.yaml?query=branch%3Adevelop)
+[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/db.tools/R-CMD-check-linux-release.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/db.tools/actions/workflows/R-CMD-check-linux-release.yaml?query=branch%3Adevelop)
 [![Website](https://img.shields.io/badge/website-documentation-blue?logo=readthedocs&logoColor=white)](https://ultreia-io.github.io/db.tools/index.html)
 [![License](https://img.shields.io/badge/license-LGPL--2.1-blue?logo=gnu&logoColor=white)](https://github.com/ultreia-io/db.tools/blob/main/LICENSE)
 
-[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fultreia-io%2Fdb.tools%2Freleases%2Flatest&query=%24.tag_name&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/db.tools/releases/latest)
-![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fdb.tools&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/ultreia-io/db.tools?sort=date&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/db.tools/releases/latest)
+[![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fdb.tools&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)](https://CRAN.R-project.org/package=db.tools)
 
 [![Coverage develop](https://img.shields.io/codecov/c/github/ultreia-io/db.tools/develop?label=coverage%20develop&logo=codecov)](https://app.codecov.io/gh/ultreia-io/db.tools/tree/develop)
 [![Coverage main](https://img.shields.io/codecov/c/github/ultreia-io/db.tools/main?label=coverage%20main&logo=codecov)](https://app.codecov.io/gh/ultreia-io/db.tools/tree/main)
@@ -76,33 +76,26 @@ Install the DBI driver appropriate to your database separately.
 
 For H2 backups, install RJDBC and supply a compatible H2 driver jar.
 
-## Getting started
+## Documentation
 
-Use your DBI `driver` and a YAML file with its connection settings.
+### Docs
 
-```r
-library(db.tools)
+- [Terminology](https://ultreia-io.github.io/db.tools/terminology.html) — database access, credentials and H2 backups.
 
-connection_provider <- function() db_connect_from_yaml(driver, "database.yaml")
-with_db_connection(connection_provider, function(connection) {
-  db_query(connection, "SELECT 1")
-})
-```
+### Guides
 
-`with_db_connection()` opens the connection through the provider and closes it when the query finishes.
+- [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html) — run queries with a caller-provided database connection.
+- [H2 SQL backups](https://ultreia-io.github.io/db.tools/articles/h2.html) — restore a backup and reuse the database.
+- [Package resources](https://ultreia-io.github.io/db.tools/articles/resources.html) — download the bundled sample databases and SQL files.
 
-For a runnable example that creates its own temporary H2 database, see the [getting-started guide][getting-started].
+### R API
 
-## Guides
+- [R API reference](https://ultreia-io.github.io/db.tools/reference/index.html) — connection, query and backup functions.
 
-- [Terminology][terminology]
-- [Getting started][getting-started]
-- [H2 SQL backups][h2]
-- [Package resources][resources]
-- [Function reference][reference]
+### For developers
 
-[terminology]: https://ultreia-io.github.io/db.tools/articles/terminology.html
-[getting-started]: https://ultreia-io.github.io/db.tools/articles/database.html
-[h2]: https://ultreia-io.github.io/db.tools/articles/h2.html
-[resources]: https://ultreia-io.github.io/db.tools/articles/resources.html
-[reference]: https://ultreia-io.github.io/db.tools/reference/
+- [Contributing](https://ultreia-io.github.io/db.tools/CONTRIBUTING.html) — prepare and submit a change.
+- [Maintainer guide](https://ultreia-io.github.io/db.tools/DEVELOPMENT.html) — run local checks and prepare a release.
+- [CI workflows](https://ultreia-io.github.io/db.tools/CI.html) — follow the platform checks, site deployment and release workflows.
+
+[terminology]: https://ultreia-io.github.io/db.tools/terminology.html
