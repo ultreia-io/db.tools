@@ -2,17 +2,19 @@
 % Please edit documentation in R/database.R
 \name{read_yaml_environment_variable}
 \alias{read_yaml_environment_variable}
-\title{Read a required configuration environment variable}
+\title{Resolve a configuration environment variable}
 \usage{
-read_yaml_environment_variable(variable)
+read_yaml_environment_variable(variable, prompt = FALSE)
 }
 \arguments{
 \item{variable}{One valid environment variable name.}
+
+\item{prompt}{Whether to request a value from askpass if none is available.}
 }
 \value{
-Its character value; invalid or unset names raise an error.
+The nonempty environment, cached, or prompted value.
 }
 \description{
-Read a required configuration environment variable
+Resolve a configuration environment variable
 }
 \keyword{internal}

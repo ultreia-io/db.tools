@@ -4,7 +4,7 @@
 \alias{db_connect_from_yaml}
 \title{Connect to a database using YAML configuration}
 \usage{
-db_connect_from_yaml(drv, config_file)
+db_connect_from_yaml(drv, config_file, prompt = FALSE)
 }
 \arguments{
 \item{drv}{A \link[DBI:DBIDriver-class]{DBI::DBIDriver} object created by the consuming
@@ -12,6 +12,9 @@ application.}
 
 \item{config_file}{A path to a UTF-8 YAML file containing named connection
 arguments.}
+
+\item{prompt}{Request missing environment values through a secure prompt?
+Defaults to FALSE.}
 }
 \value{
 A \link[DBI:DBIConnection-class]{DBI::DBIConnection} object returned by \code{\link[DBI:dbConnect]{DBI::dbConnect()}}.
@@ -24,7 +27,11 @@ keys are connection argument names supported by the selected DBI driver.
 \details{
 Values tagged with \code{!env} are read from environment variables. For example,
 \verb{password: !env APPLICATION_DB_PASSWORD} keeps the password out of the YAML
-file. An error is raised if the referenced variable is not set.
+file. References are also resolved in nested mappings and sequences.
+A nonempty environment value takes precedence over a value cached for the
+current R session. With \code{prompt = TRUE}, \code{\link[askpass:askpass]{askpass::askpass()}} requests a
+missing value and the reply is cached by variable name for the session.
+By default, an unset or empty variable without a cached value raises an error.
 
 For local development, the optional \code{keyring} package can retrieve a secret
 from the operating system credential store. Copy that value into the

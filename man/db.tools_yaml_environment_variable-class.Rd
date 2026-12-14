@@ -4,8 +4,8 @@
 \alias{db.tools_yaml_environment_variable-class}
 \title{An environment variable reference in connection YAML}
 \description{
-A character vector with classes \code{db.tools_yaml_environment_variable} and
-\code{character}. Its value is an environment variable name, never a secret.
+A one-element list of class \code{db.tools_yaml_environment_variable} holding an
+environment variable name. The list preserves the marker inside YAML sequences.
 The YAML \code{!env} handler creates this internal marker. Connection configuration
 resolves it immediately before calling DBI; it is not a connection object.
 There are no S3 methods for this marker. Configure it through YAML rather

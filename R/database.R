@@ -8,7 +8,11 @@
 #'
 #' Values tagged with `!env` are read from environment variables. For example,
 #' `password: !env APPLICATION_DB_PASSWORD` keeps the password out of the YAML
-#' file. An error is raised if the referenced variable is not set.
+#' file. References are also resolved in nested mappings and sequences.
+#' A nonempty environment value takes precedence over a value cached for the
+#' current R session. With `prompt = TRUE`, [askpass::askpass()] requests a
+#' missing value and the reply is cached by variable name for the session.
+#' By default, an unset or empty variable without a cached value raises an error.
 #'
 #' For local development, the optional `keyring` package can retrieve a secret
 #' from the operating system credential store. Copy that value into the
@@ -23,6 +27,8 @@
 #'   application.
 #' @param config_file A path to a UTF-8 YAML file containing named connection
 #'   arguments.
+#' @param prompt Request missing environment values through a secure prompt?
+#'   Defaults to FALSE.
 #'
 #' @return A [DBI::DBIConnection-class] object returned by [DBI::dbConnect()].
 #' @seealso [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html)
@@ -33,7 +39,7 @@
 #' # Keep the connection unopened until the provider is called.
 #' connection_provider <- function() db_connect_from_yaml(driver, "database.yaml")
 #' }
-db_connect_from_yaml <- function(drv, config_file) {
+db_connect_from_yaml <- function(drv, config_file, prompt = FALSE) {
   if (!inherits(drv, "DBIDriver")) {
     stop("`drv` must be a DBI driver.", call. = FALSE)
   }
@@ -45,6 +51,10 @@ db_connect_from_yaml <- function(drv, config_file) {
   }
   if (!file.exists(config_file) || dir.exists(config_file)) {
     stop("YAML configuration file not found: ", config_file, call. = FALSE)
+  }
+
+  if (!is.logical(prompt) || length(prompt) != 1L || is.na(prompt)) {
+    stop("`prompt` must be TRUE or FALSE.", call. = FALSE)
   }
 
   config <- yaml::read_yaml(
@@ -65,7 +75,7 @@ db_connect_from_yaml <- function(drv, config_file) {
     stop("YAML configuration must not contain a `drv` entry.", call. = FALSE)
   }
 
-  config <- lapply(config, resolve_yaml_environment_variables)
+  config <- lapply(config, resolve_yaml_environment_variables, prompt = prompt)
   do.call(DBI::dbConnect, c(list(drv = drv), config))
 }
 
@@ -206,8 +216,8 @@ read_sql_file <- function(path, encoding = "UTF-8") {
 
 #' An environment variable reference in connection YAML
 #'
-#' A character vector with classes `db.tools_yaml_environment_variable` and
-#' `character`. Its value is an environment variable name, never a secret.
+#' A one-element list of class `db.tools_yaml_environment_variable` holding an
+#' environment variable name. The list preserves the marker inside YAML sequences.
 #' The YAML `!env` handler creates this internal marker. Connection configuration
 #' resolves it immediately before calling DBI; it is not a connection object.
 #' There are no S3 methods for this marker. Configure it through YAML rather
@@ -219,34 +229,45 @@ NULL
 
 #' Mark a YAML value for environment resolution
 #' @param variable Environment variable name supplied by the YAML handler.
-#' @return A character value carrying the internal environment-reference class.
+#' @return A list containing the variable name with the internal environment-reference class.
 #' @keywords internal
 mark_yaml_environment_variable <- function(variable) {
   structure(
-    variable,
-    class = c("db.tools_yaml_environment_variable", "character")
+    list(variable),
+    class = "db.tools_yaml_environment_variable"
   )
 }
 
 #' Resolve environment markers in nested connection configuration
 #' @param value A parsed YAML value, list, or environment marker.
-#' @return The value with markers replaced by their environment values.
+#' @param prompt Whether to request a missing value through a secure prompt.
+#' @return The value with markers replaced by their resolved values.
 #' @keywords internal
-resolve_yaml_environment_variables <- function(value) {
+resolve_yaml_environment_variables <- function(value, prompt = FALSE) {
   if (inherits(value, "db.tools_yaml_environment_variable")) {
-    return(read_yaml_environment_variable(unclass(value)))
+    return(read_yaml_environment_variable(value[[1L]], prompt = prompt))
   }
   if (is.list(value)) {
-    return(lapply(value, resolve_yaml_environment_variables))
+    resolved <- lapply(value, resolve_yaml_environment_variables, prompt = prompt)
+    # Keep the character-vector shape of homogeneous YAML sequences.
+    if (is.null(names(value)) &&
+      any(vapply(value, inherits, logical(1L), "db.tools_yaml_environment_variable")) &&
+      all(vapply(resolved, function(x) is.character(x) && length(x) == 1L, logical(1L)))) {
+      return(unlist(resolved, use.names = FALSE))
+    }
+    return(resolved)
   }
   value
 }
 
-#' Read a required configuration environment variable
+database_session_values <- new.env(parent = emptyenv())
+
+#' Resolve a configuration environment variable
 #' @param variable One valid environment variable name.
-#' @return Its character value; invalid or unset names raise an error.
+#' @param prompt Whether to request a value from askpass if none is available.
+#' @return The nonempty environment, cached, or prompted value.
 #' @keywords internal
-read_yaml_environment_variable <- function(variable) {
+read_yaml_environment_variable <- function(variable, prompt = FALSE) {
   if (
     !is.character(variable) || length(variable) != 1L ||
       is.na(variable) ||
@@ -255,14 +276,26 @@ read_yaml_environment_variable <- function(variable) {
     stop("`!env` must name one valid environment variable.", call. = FALSE)
   }
 
-  value <- Sys.getenv(variable, unset = NA_character_)
-  if (is.na(value)) {
+  value <- Sys.getenv(variable, unset = "")
+  if (nzchar(value)) return(value)
+
+  cached <- database_session_values[[variable]]
+  if (!is.null(cached)) return(cached)
+
+  if (!prompt) {
     stop(
       "Environment variable `", variable,
-      "` referenced by YAML configuration is not set.",
+      "` referenced by YAML configuration is not set or is empty.",
       call. = FALSE
     )
   }
+
+  value <- askpass::askpass(paste("Value for", variable))
+  if (is.null(value)) stop("Value entry cancelled.", call. = FALSE)
+  if (!is.character(value) || length(value) != 1L || is.na(value) || !nzchar(value))
+    stop("Value must not be empty.", call. = FALSE)
+
+  database_session_values[[variable]] <- value
   value
 }
 
