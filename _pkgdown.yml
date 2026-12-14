@@ -16,26 +16,29 @@ reference:
 articles:
   - title: Guides
     navbar: Guides
-    contents: [terminology, database, h2, resources]
+    contents: [database, h2, resources]
 navbar:
   structure:
-    left: [intro, reference, articles, news, coverage, community]
+    left: [docs, guides, reference, news, coverage, community]
     right: [search, github, lightswitch]
   components:
-    articles:
-      text: Articles
+    docs:
+      text: Docs
       menu:
         - text: Terminology
-          href: articles/terminology.html
+          href: terminology.html
+    guides:
+      text: Guides
+      menu:
         - text: Getting started
           href: articles/database.html
         - text: H2 SQL backups
           href: articles/h2.html
         - text: Package resources
           href: articles/resources.html
-    intro:
-      text: Getting started
-      href: articles/database.html
+    reference:
+      text: R API
+      href: reference/index.html
     coverage:
       text: Coverage
       href: https://app.codecov.io/gh/ultreia-io/db.tools
@@ -46,6 +49,8 @@ navbar:
           href: CONTRIBUTING.html
         - text: Maintainer guide
           href: DEVELOPMENT.html
+        - text: CI workflows
+          href: CI.html
         - text: Security policy
           href: SECURITY.html
         - text: Code of conduct
