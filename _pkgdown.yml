@@ -15,8 +15,9 @@ reference:
     contents: [db.tools-package]
 articles:
   - title: Guides
-    navbar: Guides
-    contents: [database, h2, resources]
+    contents: [guide-01-configure-connection-provider, guide-02-run-sql-queries, guide-03-use-h2-backup]
+  - title: Docs
+    contents: [package-resources]
 navbar:
   structure:
     left: [docs, guides, reference, news, coverage, community]
@@ -27,15 +28,17 @@ navbar:
       menu:
         - text: Terminology
           href: terminology.html
+        - text: Package resources
+          href: articles/package-resources.html
     guides:
       text: Guides
       menu:
-        - text: Getting started
-          href: articles/database.html
-        - text: H2 SQL backups
-          href: articles/h2.html
-        - text: Package resources
-          href: articles/resources.html
+        - text: Guide 01 - Configure a connection provider
+          href: articles/guide-01-configure-connection-provider.html
+        - text: Guide 02 - Run SQL queries
+          href: articles/guide-02-run-sql-queries.html
+        - text: Guide 03 - Use an H2 backup as a connection provider
+          href: articles/guide-03-use-h2-backup.html
     reference:
       text: R API
       href: reference/index.html

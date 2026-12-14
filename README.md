@@ -81,12 +81,13 @@ For H2 backups, install RJDBC and supply a compatible H2 driver jar.
 ### Docs
 
 - [Terminology](https://ultreia-io.github.io/db.tools/terminology.html) — database access, credentials and H2 backups.
+- [Package resources](https://ultreia-io.github.io/db.tools/articles/package-resources.html) — download the sample configurations, SQL query and H2 backup.
 
 ### Guides
 
-- [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html) — run queries with a caller-provided database connection.
-- [H2 SQL backups](https://ultreia-io.github.io/db.tools/articles/h2.html) — restore a backup and reuse the database.
-- [Package resources](https://ultreia-io.github.io/db.tools/articles/resources.html) — download the bundled sample databases and SQL files.
+- [Guide 01 - Configure a connection provider](https://ultreia-io.github.io/db.tools/articles/guide-01-configure-connection-provider.html) — write a YAML configuration and manage a connection.
+- [Guide 02 - Run SQL queries](https://ultreia-io.github.io/db.tools/articles/guide-02-run-sql-queries.html) — bind parameters and run queries from SQL files.
+- [Guide 03 - Use an H2 backup as a connection provider](https://ultreia-io.github.io/db.tools/articles/guide-03-use-h2-backup.html) — restore, query and reopen an H2 database.
 
 ### R API
 

@@ -32,5 +32,5 @@ db_query(connection, "SELECT amount FROM numbers WHERE amount > ?", params = lis
 }
 }
 \seealso{
-\href{https://ultreia-io.github.io/db.tools/articles/database.html}{Getting started}
+\href{https://ultreia-io.github.io/db.tools/articles/guide-02-run-sql-queries.html}{Guide 02 - Run SQL queries}
 }

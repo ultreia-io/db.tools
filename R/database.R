@@ -31,7 +31,7 @@
 #'   Defaults to FALSE.
 #'
 #' @return A [DBI::DBIConnection-class] object returned by [DBI::dbConnect()].
-#' @seealso [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html)
+#' @seealso [Guide 01 - Configure a connection provider](https://ultreia-io.github.io/db.tools/articles/guide-01-configure-connection-provider.html)
 #' @export
 #'
 #' @examples
@@ -95,7 +95,7 @@ db_connect_from_yaml <- function(drv, config_file, prompt = FALSE) {
 #' @param code A function taking the connection as its only argument.
 #'
 #' @return The value returned by `code`.
-#' @seealso [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html)
+#' @seealso [Guide 01 - Configure a connection provider](https://ultreia-io.github.io/db.tools/articles/guide-01-configure-connection-provider.html)
 #' @export
 #'
 #' @examples
@@ -139,7 +139,7 @@ with_db_connection <- function(connection_provider, code) {
 #' @param ... Additional arguments passed to [DBI::dbGetQuery()].
 #'
 #' @return A [data.table::data.table] containing the query result.
-#' @seealso [Getting started](https://ultreia-io.github.io/db.tools/articles/database.html)
+#' @seealso [Guide 02 - Run SQL queries](https://ultreia-io.github.io/db.tools/articles/guide-02-run-sql-queries.html)
 #' @export
 #'
 #' @examples

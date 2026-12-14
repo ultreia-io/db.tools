@@ -7,7 +7,7 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-The survey resources are shared by the [getting-started guide](database.html) and application examples.
+The survey resources include the SQL statement from [Guide 02](guide-02-run-sql-queries.html) and the H2 backup from [Guide 03](guide-03-use-h2-backup.html).
 
 Connection YAML passes driver-specific arguments to DBI; this package does not define a separate configuration schema.
 

@@ -1,0 +1,125 @@
+---
+title: "Guide 03 - Use an H2 backup as a connection provider"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guide 03 - Use an H2 backup as a connection provider}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+> In this guide, we’ll restore an H2 SQL backup, query the database, and see how to keep it for a later R session.
+
+In calls to `db.tools` functions, the examples name each argument so you can see what it controls. In your own code, you can usually omit these names when you pass the arguments in the order shown.
+
+## 0. Prerequisites
+
+Before starting this guide, make sure:
+
+- You have installed `db.tools` (see [Installation](https://ultreia-io.github.io/db.tools/#installation)).
+- You have installed Java and `RJDBC`.
+- You have set `H2_JAR` to the path of an H2 driver JAR compatible with the backup.
+
+## 1. Create a provider from a backup
+
+> Give the provider a SQL backup and the driver that will restore it.
+
+Load the package and create the driver.
+
+```{r h2-driver, eval=FALSE}
+library(db.tools)
+h2_driver <- RJDBC::JDBC("org.h2.Driver", Sys.getenv("H2_JAR"))
+```
+
+Locate the packaged backup. You can also download it from [Package resources](package-resources.html).
+
+```{r locate-backup, eval=FALSE}
+backup_file <- system.file(
+  "examples", "survey", "backups", "numbers.sql",
+  package = "db.tools", mustWork = TRUE
+)
+```
+
+Create a provider for the backup.
+
+```{r create-h2-provider, eval=FALSE}
+h2_connection_provider <- h2_backup_connection_provider(
+  backup_file = backup_file,
+  driver = h2_driver
+)
+```
+
+For your own backup, use the path to a trusted `.sql` or `.sql.gz` file.
+
+## 2. Restore and query
+
+> Open the first connection to restore the database.
+
+Use the provider to read the restored table.
+
+```{r query-restored-database, eval=FALSE}
+restored_numbers <- with_db_connection(
+  connection_provider = h2_connection_provider,
+  code = function(connection) {
+    db_query(
+      connection = connection,
+      sql = "SELECT amount FROM numbers ORDER BY amount"
+    )
+  }
+)
+restored_numbers
+```
+
+The backup contains 1, 2 and 3. The first connection restores it into a directory under the R session’s temporary directory. Further calls to the same provider reopen that database in read-only mode by default.
+
+## 3. Keep the restored database
+
+> Restore a copy into a directory you can use in another session.
+
+Choose a new directory. Its parent must already exist.
+
+```{r create-persistent-provider, eval=FALSE}
+persistent_provider <- h2_backup_connection_provider(
+  backup_file = backup_file,
+  driver = h2_driver,
+  directory = "survey-h2"
+)
+```
+
+Open the first connection to restore the backup there.
+
+```{r restore-persistent-database, eval=FALSE}
+with_db_connection(
+  connection_provider = persistent_provider,
+  code = function(connection) {
+    DBI::dbIsValid(connection)
+  }
+)
+```
+
+Save the JDBC URL for later.
+
+```{r get-persistent-url, eval=FALSE}
+database_url <- attr(persistent_provider, "url")
+database_url
+```
+
+In a later R session, load `db.tools`, recreate `h2_driver` and set `database_url` to the saved URL. Create a provider that opens the restored database with the same H2 account. This example uses `sa` with an empty password.
+
+```{r reopen-provider, eval=FALSE}
+reopened_connection_provider <- function() {
+  DBI::dbConnect(h2_driver, database_url, "sa", "")
+}
+```
+
+Check the restored table through the provider.
+
+```{r reopen-persistent-database, eval=FALSE}
+with_db_connection(
+  connection_provider = reopened_connection_provider,
+  code = function(connection) {
+    DBI::dbExistsTable(connection, "NUMBERS")
+  }
+)
+```
+
+The table check returns `TRUE`. The restored database stays in `survey-h2/` after you close R. Keep the directory while you need the database.

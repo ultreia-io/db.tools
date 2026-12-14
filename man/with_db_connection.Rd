@@ -35,5 +35,5 @@ with_db_connection(connection_provider, function(connection) {
 }
 }
 \seealso{
-\href{https://ultreia-io.github.io/db.tools/articles/database.html}{Getting started}
+\href{https://ultreia-io.github.io/db.tools/articles/guide-01-configure-connection-provider.html}{Guide 01 - Configure a connection provider}
 }
