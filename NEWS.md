@@ -1,7 +1,11 @@
 # db.tools 0.2.0
 
-* Resolve `!env` references inside YAML sequences.
-* Allow interactive secret entry with `db_connect_from_yaml(prompt = TRUE)` and reuse entered values for the R session.
+* [dependencies] Import `askpass`.
+* [fix] Resolve `!env` references inside YAML sequences.
+* [feature] Add `prompt = TRUE` to `db_connect_from_yaml()`.
+* [feature] Reuse prompted secrets for the current R session.
+* [docs] Document YAML credentials, terminology, and CI workflows.
+* [build] Reuse the checked source package across CI workflows.
 
 # db.tools 0.1.2
 
