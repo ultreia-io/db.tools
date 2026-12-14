@@ -1,3 +1,8 @@
+# db.tools 0.2.0
+
+* Resolve `!env` references inside YAML sequences.
+* Allow interactive secret entry with `db_connect_from_yaml(prompt = TRUE)` and reuse entered values for the R session.
+
 # db.tools 0.1.2
 
 * [CRAN] Quote software names in DESCRIPTION.

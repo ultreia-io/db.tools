@@ -11,6 +11,21 @@ vignette: >
 
 The core operations use the caller's DBI driver. H2 restoration is an optional backend described in [H2 SQL backups](h2.html).
 
+## Run a query with your own driver
+
+Use your DBI driver and a YAML file with its connection settings. The [configuration example](#connection-configuration-and-secrets) below shows the YAML format.
+
+```r
+library(db.tools)
+
+connection_provider <- function() db_connect_from_yaml(driver, "database.yaml")
+with_db_connection(connection_provider, function(connection) {
+  db_query(connection, "SELECT 1")
+})
+```
+
+`with_db_connection()` opens the connection through the provider and closes it when the callback finishes.
+
 ## Load the examples
 
 ```{r resources}
@@ -56,8 +71,6 @@ The driver defines placeholder syntax and supported bound parameter types.
 
 `db_query()` accepts `params` for RJDBC connections and passes the values to the driver.
 
-`with_db_connection()` calls the provider to open the connection and closes it when the callback finishes.
-
 Do not supply a shared connection whose lifecycle belongs to another component.
 
 When calling `db_query()` with an existing connection directly, the caller remains responsible for closing it.
@@ -78,7 +91,12 @@ password: !env SURVEY_DB_PASSWORD
 
 `!env` names a process environment variable and resolves its value when opening the connection.
 
-Unset variables raise an error. Keep passwords outside configuration files and source code.
+A nonempty environment value takes precedence over a value entered earlier in the R session.
+For interactive use, call `db_connect_from_yaml(driver, "database.yaml", prompt = TRUE)` to request a missing value through askpass. The reply stays in memory for the current R session.
+
+By default, an unset or empty variable without a cached value raises an error.
+Use `password: ""` in YAML when the driver expects an empty password.
+Keep passwords outside configuration files and source code.
 
 Applications may retrieve the value from a keyring at the start of an R session.
 
