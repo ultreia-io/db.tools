@@ -15,3 +15,6 @@ zip::zipr(resources_archive, "examples", root = website_assets)
 # Publish the licence linked from the website.
 if (!file.copy("LICENSE", file.path(website_assets, "LICENSE"), overwrite = TRUE))
   stop("Could not prepare the website licence.", call. = FALSE)
+
+pkgdown::build_site(new_process = FALSE, preview = FALSE,
+  install = getOption("pkgdown.install", TRUE))
