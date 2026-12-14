@@ -11,10 +11,10 @@ write_h2_backup <- function(driver, path, compressed = TRUE, lower_case = TRUE) 
     DBI::dbQuoteString(connection, path), if (compressed) " COMPRESSION GZIP" else "")))
 }
 
-test_that("a gzip backup supplies a temporary read-only database", {
+test_that("a gzip backup with a plain SQL extension supplies a temporary read-only database", {
   driver <- h2_test_driver()
   directory <- withr::local_tempdir()
-  backup <- file.path(directory, "survey's backup.sql.gz")
+  backup <- file.path(directory, "survey's backup.sql")
   write_h2_backup(driver, backup)
   checksum <- tools::md5sum(backup)
   provider <- h2_backup_connection_provider(backup, driver, settings = c(DATABASE_TO_LOWER = "TRUE"))
@@ -38,10 +38,10 @@ test_that("a gzip backup supplies a temporary read-only database", {
   expect_identical(tools::md5sum(backup), checksum)
 })
 
-test_that("persistent providers reopen fresh connections without restoring again", {
+test_that("a plain backup with a gzip extension is restored once and reopens", {
   driver <- h2_test_driver()
   directory <- withr::local_tempdir()
-  backup <- file.path(directory, "survey.sql")
+  backup <- file.path(directory, "survey.sql.gz")
   write_h2_backup(driver, backup, compressed = FALSE)
   destination <- file.path(directory, "restored database")
   provider <- h2_backup_connection_provider(backup, driver, destination,
@@ -110,4 +110,79 @@ test_that("providers protect pre-existing directories and files", {
   provider <- h2_backup_connection_provider(backup, driver, sentinel)
   expect_error(provider(), "must be a new path")
   expect_identical(readLines(sentinel), "Keep this file")
+})
+
+test_that("backup validation rejects missing files and directories", {
+  directory <- withr::local_tempdir()
+
+  expect_error(h2_backup_connection_provider("", NULL), "backup_file must be a non-empty string")
+  expect_error(
+    h2_backup_connection_provider(file.path(directory, "missing.sql"), NULL),
+    "backup_file must be an existing readable SQL backup"
+  )
+  expect_error(
+    h2_backup_connection_provider(directory, NULL),
+    "backup_file must be an existing readable SQL backup"
+  )
+})
+
+test_that("provider validation rejects invalid connection options before creating files", {
+  driver <- h2_test_driver()
+  directory <- withr::local_tempdir()
+  backup <- file.path(directory, "backup.sql")
+  writeLines("CREATE TABLE observations (id INTEGER);", backup)
+  destination <- file.path(directory, "restored")
+  separated_path <- file.path(directory, "restored;data")
+
+  expect_error(h2_backup_connection_provider(backup, NULL, destination), "H2 JDBC driver")
+  expect_error(
+    h2_backup_connection_provider(backup, driver, destination, user = ""),
+    "user must be a non-empty string"
+  )
+  expect_error(
+    h2_backup_connection_provider(backup, driver, destination, password = NA_character_),
+    "password must be one character value"
+  )
+  expect_error(
+    h2_backup_connection_provider(backup, driver, destination, read_only = NA),
+    "read_only must be TRUE or FALSE"
+  )
+  expect_error(
+    h2_backup_connection_provider(backup, driver, separated_path),
+    "directory cannot contain H2 URL separators"
+  )
+  expect_identical(list.files(directory), "backup.sql")
+})
+
+test_that("H2 settings require valid unique names and values", {
+  expect_identical(h2_backup_settings(c(database_to_lower = "TRUE")), ";DATABASE_TO_LOWER=TRUE")
+  expect_error(h2_backup_settings(list(MODE = "PostgreSQL")), "named character vector")
+  expect_error(h2_backup_settings(c(MODE = NA_character_)), "named character vector")
+
+  invalid_settings <- list(
+    "PostgreSQL",
+    c("bad-name" = "TRUE"),
+    c(MODE = "PostgreSQL", mode = "MySQL"),
+    c(ifexists = "FALSE"),
+    c(MODE = ""),
+    c(MODE = "PostgreSQL; "),
+    c(MODE = "PostgreSQL\n")
+  )
+  for (settings in invalid_settings) {
+    expect_error(h2_backup_settings(settings), "Invalid or provider-managed H2 settings")
+  }
+})
+
+test_that("an H2 connection failure removes the newly reserved directory", {
+  driver <- h2_test_driver()
+  directory <- withr::local_tempdir()
+  backup <- file.path(directory, "restore.sql")
+  writeLines("CREATE TABLE observations (id INTEGER);", backup)
+  destination <- file.path(directory, "restore")
+  provider <- h2_backup_connection_provider(backup, driver, destination,
+    settings = c(NOT_A_REAL_SETTING = "TRUE"))
+
+  expect_error(provider(), "Unsupported connection setting")
+  expect_false(dir.exists(destination))
+  expect_identical(readLines(backup), "CREATE TABLE observations (id INTEGER);")
 })
