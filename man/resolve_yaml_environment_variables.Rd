@@ -4,13 +4,15 @@
 \alias{resolve_yaml_environment_variables}
 \title{Resolve environment markers in nested connection configuration}
 \usage{
-resolve_yaml_environment_variables(value)
+resolve_yaml_environment_variables(value, prompt = FALSE)
 }
 \arguments{
 \item{value}{A parsed YAML value, list, or environment marker.}
+
+\item{prompt}{Whether to request a missing value through a secure prompt.}
 }
 \value{
-The value with markers replaced by their environment values.
+The value with markers replaced by their resolved values.
 }
 \description{
 Resolve environment markers in nested connection configuration

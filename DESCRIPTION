@@ -1,6 +1,6 @@
 Package: db.tools
 Title: Database Connection and Query Tools
-Version: 0.1.2
+Version: 0.2.0
 Authors@R:
     person("Tony", "Chemit", role = c("aut", "cre", "cph"),
            email = "dev@tchemit.fr",
@@ -16,7 +16,7 @@ URL: https://ultreia-io.github.io/db.tools/,
 BugReports: https://github.com/ultreia-io/db.tools/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: data.table, DBI, yaml
+Imports: askpass, data.table, DBI, yaml
 Suggests: knitr, rmarkdown, RJDBC, testthat (>= 3.0.0), withr
 VignetteBuilder: knitr
 Roxygen: list(markdown = TRUE)

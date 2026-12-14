@@ -59,3 +59,25 @@ test_that("with_db_connection validates its arguments", {
     "valid DBI connection"
   )
 })
+
+test_that("a driver error during disconnect warns and preserves the callback result", {
+  skip_if(!"local_mocked_bindings" %in% getNamespaceExports("testthat"),
+    "Requires testthat::local_mocked_bindings()")
+  driver <- h2_test_driver()
+  directory <- withr::local_tempdir()
+  connection <- DBI::dbConnect(driver, h2_test_url(directory), "sa", "")
+  disconnect <- DBI::dbDisconnect
+  withr::defer(disconnect(connection))
+  testthat::local_mocked_bindings(
+    dbDisconnect = function(conn, ...) stop("driver disconnect failed"),
+    .package = "DBI"
+  )
+
+  expect_warning(
+    result <- with_db_connection(function() connection, function(conn) {
+      db_query(conn, "SELECT 42 AS amount")$amount[[1L]]
+    }),
+    "Could not disconnect the DBI connection: driver disconnect failed"
+  )
+  expect_equal(result, 42)
+})

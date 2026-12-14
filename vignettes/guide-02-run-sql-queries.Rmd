@@ -1,0 +1,113 @@
+---
+title: "Guide 02 - Run SQL queries"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guide 02 - Run SQL queries}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+> In this guide, we’ll query a sample table, bind a parameter, and run SQL saved in a file.
+
+In calls to `db.tools` functions, the examples name each argument so you can see what it controls. In your own code, you can usually omit these names when you pass the arguments in the order shown.
+
+## 0. Prerequisites
+
+Complete section 2 of [Guide 01 - Configure a connection provider](guide-01-configure-connection-provider.html). Keep the same R session and working directory, with `db.tools` loaded and the SQLite `connection_provider` available.
+
+## 1. Query a table
+
+> Read the rows in a small example table.
+
+Create a table named `numbers` in the exercise database with the values 1 through 5.
+
+```{r create-numbers, eval=FALSE}
+with_db_connection(
+  connection_provider = connection_provider,
+  code = function(connection) {
+    DBI::dbWriteTable(connection, "numbers", data.frame(amount = 1:5), overwrite = TRUE)
+  }
+)
+```
+
+Read the values in order.
+
+```{r query-numbers, eval=FALSE}
+numbers <- with_db_connection(
+  connection_provider = connection_provider,
+  code = function(connection) {
+    db_query(
+      connection = connection,
+      sql = "SELECT amount FROM numbers ORDER BY amount"
+    )
+  }
+)
+numbers
+```
+
+`db_query()` returns a `data.table` with five rows.
+
+## 2. Bind a parameter
+
+> Supply a value for the placeholder in the SQL statement.
+
+SQLite uses `?` for a positional placeholder. Pass the lower bound in `params`.
+
+```{r query-with-parameter, eval=FALSE}
+numbers_above_two <- with_db_connection(
+  connection_provider = connection_provider,
+  code = function(connection) {
+    db_query(
+      connection = connection,
+      sql = "SELECT amount FROM numbers WHERE amount > ? ORDER BY amount",
+      params = list(2)
+    )
+  }
+)
+numbers_above_two
+```
+
+The query returns 3, 4 and 5. Use the placeholder syntax supported by your DBI driver.
+
+## 3. Run SQL from a file
+
+> Read a saved statement and bind a different value.
+
+Locate the package’s sample SQL file. You can also download it from [Package resources](package-resources.html).
+
+```{r locate-sql, eval=FALSE}
+sql_path <- system.file(
+  "examples", "survey", "queries", "numbers.sql",
+  package = "db.tools", mustWork = TRUE
+)
+```
+
+Read the statement.
+
+```{r read-sql, eval=FALSE}
+numbers_sql <- read_sql_file(
+  path = sql_path
+)
+```
+
+Execute it with a lower bound of 3.
+
+```{r query-from-file, eval=FALSE}
+numbers_above_three <- with_db_connection(
+  connection_provider = connection_provider,
+  code = function(connection) {
+    db_query(
+      connection = connection,
+      sql = numbers_sql,
+      params = list(3)
+    )
+  }
+)
+numbers_above_three
+```
+
+The result contains 4 and 5.
+
+## What’s next?
+
+Read [Guide 03 - Use an H2 backup as a connection provider](guide-03-use-h2-backup.html) to query a database restored from an H2 SQL backup.

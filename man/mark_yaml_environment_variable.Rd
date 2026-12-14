@@ -10,7 +10,7 @@ mark_yaml_environment_variable(variable)
 \item{variable}{Environment variable name supplied by the YAML handler.}
 }
 \value{
-A character value carrying the internal environment-reference class.
+A list containing the variable name with the internal environment-reference class.
 }
 \description{
 Mark a YAML value for environment resolution

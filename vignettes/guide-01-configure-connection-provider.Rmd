@@ -1,0 +1,134 @@
+---
+title: "Guide 01 - Configure a connection provider"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guide 01 - Configure a connection provider}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+> In this guide, we’ll write a YAML connection file and use it to open and close a database connection in R.
+
+In calls to `db.tools` functions, the examples name each argument so you can see what it controls. In your own code, you can usually omit these names when you pass the arguments in the order shown.
+
+## 0. Prerequisites
+
+Before starting this guide, make sure:
+
+- You have installed `db.tools` (see [Installation](https://ultreia-io.github.io/db.tools/#installation)).
+- You have installed `RSQLite`.
+- You have an R session open in a writable working directory.
+
+## 1. Configure a database connection
+
+> Describe how to connect to your database in a YAML file.
+
+### 1.1. Write `configuration.yaml`
+
+`db_connect_from_yaml()` reads `configuration.yaml` and passes its keys as arguments to the DBI driver. Choose the driver in R.
+
+Save the **SQLite file** example below as `configuration.yaml` to follow the rest of this guide and Guide 02.
+
+### 1.2. SQLite file
+
+Use `RSQLite::SQLite()` and set `dbname` to the database file path. The data is available the next time you connect.
+
+```yaml
+dbname: survey.sqlite
+```
+
+### 1.3. H2 cases
+
+Create the DBI driver with `RJDBC::JDBC()` and the H2 driver JAR.
+
+#### Embedded H2 file
+
+The JDBC URL starts with `jdbc:h2:file:` and gives the local file location. This example uses the H2 account `sa` with an empty password.
+
+```yaml
+url: "jdbc:h2:file:./survey-h2"
+user: sa
+password: ""
+```
+
+#### H2 TCP server
+
+The JDBC URL starts with `jdbc:h2:tcp://` and gives the host, port and database path. The server must be running and the database must already exist. The path `./survey-h2` is relative to the server's working directory or its configured base directory.
+
+```yaml
+url: "jdbc:h2:tcp://localhost:9092/./survey-h2"
+user: sa
+password: !env SURVEY_H2_PASSWORD
+```
+
+### 1.4. PostgreSQL case
+
+Use `RPostgres::Postgres()` and supply the connection settings for your server. `!env` tells R to get the password from the named environment variable.
+
+```yaml
+host: localhost
+port: 5432
+dbname: survey
+user: survey_reader
+password: !env SURVEY_DB_PASSWORD
+```
+
+## 2. Create and use the connection provider
+
+> Open a connection for one operation and let `db.tools` close it.
+
+Load the package and create the SQLite driver.
+
+```{r setup, eval=FALSE}
+library(db.tools)
+database_driver <- RSQLite::SQLite()
+```
+
+Create a provider, a function that opens a new connection each time you call it.
+
+```{r create-provider, eval=FALSE}
+connection_provider <- function() {
+  db_connect_from_yaml(
+    drv = database_driver,
+    config_file = "configuration.yaml"
+  )
+}
+```
+
+Use the provider to check the connection.
+
+```{r check-connection, eval=FALSE}
+connection_is_open <- with_db_connection(
+  connection_provider = connection_provider,
+  code = function(connection) {
+    DBI::dbIsValid(connection)
+  }
+)
+connection_is_open
+```
+
+R returns `TRUE`. SQLite creates `survey.sqlite` when the provider first opens it. `with_db_connection()` closes the connection when the callback finishes, including if the callback raises an error.
+
+## 3. Supply a password for a server database
+
+> Keep the password outside the YAML file.
+
+To try the PostgreSQL example from section 1, install `RPostgres` and save that YAML as `postgresql.yaml` alongside the SQLite configuration. In an interactive R session, choose `prompt = TRUE` to enter the password when the environment variable is missing.
+
+```{r create-postgresql-provider, eval=FALSE}
+postgresql_driver <- RPostgres::Postgres()
+
+postgresql_provider <- function() {
+  db_connect_from_yaml(
+    drv = postgresql_driver,
+    config_file = "postgresql.yaml",
+    prompt = TRUE
+  )
+}
+```
+
+When the provider opens a connection and asks for `Value for SURVEY_DB_PASSWORD`, enter your database password. R reuses the value for the rest of that session. A nonempty environment variable takes precedence. In a batch or service, supply the environment variable and use the default `prompt = FALSE`.
+
+## What’s next?
+
+Continue in the same R session with [Guide 02 - Run SQL queries](guide-02-run-sql-queries.html) and use the SQLite `connection_provider` from section 2.
